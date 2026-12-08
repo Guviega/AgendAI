@@ -52,6 +52,7 @@ import com.agendai.app.parser.EventDraft
 import com.agendai.app.parser.EventParser
 import com.agendai.app.parser.ParsedCommand
 import com.agendai.app.ui.theme.AgendAITheme
+import com.agendai.app.widget.AgendAIWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -257,7 +258,7 @@ class VoiceCaptureActivity : ComponentActivity() {
             }
 
         /** Avisa outras partes do app (ex.: widget) que a lista de eventos mudou. */
-        fun onEventsChanged(context: Context) {}
+        fun onEventsChanged(context: Context) = AgendAIWidget.refresh(context)
     }
 }
 

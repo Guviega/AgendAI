@@ -9,4 +9,7 @@
     <string name="ask_time">Qual o horário do seu evento?</string>
     <string name="ask_time_retry">Não entendi o horário. Pode repetir? Ou diga "o dia todo".</string>
     <string name="ask_reminder">Quanto tempo antes devo te avisar?</string>
+    <string name="widget_action">Adicionar evento por voz</string>
+    <string name="widget_hint">Toque e diga: "reunião amanhã às 15h"</string>
+    <string name="widget_description">Um toque para falar e adicionar ao Google Agenda</string>
 </resources>
