@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.agendai.app.calendar.CalendarInfo
 import com.agendai.app.calendar.CalendarRepository
+import com.agendai.app.data.EventFormatter
 import com.agendai.app.data.HistoryItem
 import com.agendai.app.data.Settings
 import com.agendai.app.ui.theme.AgendAITheme
@@ -217,7 +218,7 @@ private fun SwitchRow(title: String, subtitle: String?, checked: Boolean, onChan
 private fun HistoryRow(item: HistoryItem, onDelete: () -> Unit) {
     ListItem(
         headlineContent = { Text(item.title) },
-        supportingContent = { Text(item.whenText) },
+        supportingContent = { Text(EventFormatter.whenText(item.startMillis, item.allDay)) },
         leadingContent = { Icon(Icons.Filled.Event, null) },
         trailingContent = {
             IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, contentDescription = "Remover da agenda") }
