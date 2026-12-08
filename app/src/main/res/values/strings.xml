@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AgendAI</string>
+    <string name="prompt_command">Diga o evento. Ex.: \"reunião amanhã às 15h\"</string>
+    <string name="error_permission">Sem permissão para acessar a agenda. Abra o AgendAI e permita o acesso.</string>
+    <string name="error_no_recognizer">Reconhecimento de voz indisponível. Instale ou ative o app Google.</string>
+    <string name="error_no_calendar">Nenhuma agenda Google encontrada neste aparelho.</string>
+    <string name="error_generic">Não foi possível adicionar o evento.</string>
 </resources>
