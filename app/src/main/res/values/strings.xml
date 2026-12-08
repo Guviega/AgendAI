@@ -6,4 +6,7 @@
     <string name="error_no_recognizer">Reconhecimento de voz indisponível. Instale ou ative o app Google.</string>
     <string name="error_no_calendar">Nenhuma agenda Google encontrada neste aparelho.</string>
     <string name="error_generic">Não foi possível adicionar o evento.</string>
+    <string name="ask_time">Qual o horário do seu evento?</string>
+    <string name="ask_time_retry">Não entendi o horário. Pode repetir? Ou diga "o dia todo".</string>
+    <string name="ask_reminder">Quanto tempo antes devo te avisar?</string>
 </resources>

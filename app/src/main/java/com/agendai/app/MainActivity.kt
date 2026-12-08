@@ -42,6 +42,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -187,9 +188,30 @@ private fun HomeScreen() {
     }
 }
 
-/** Configurações adicionais (preenchido por outras partes do app). */
+/** Perguntas e voz do assistente. */
 @Composable
-internal fun ExtraSettings(settings: Settings, onChanged: () -> Unit) {}
+internal fun ExtraSettings(settings: Settings, onChanged: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        SwitchRow("Perguntar o horário quando eu não disser", "Se desligado, o evento vira de dia inteiro.", settings.askTime) {
+            settings.askTime = it; onChanged()
+        }
+        SwitchRow("Perguntar quanto tempo antes avisar", "Se desligado, usa o lembrete padrão.", settings.askReminder) {
+            settings.askReminder = it; onChanged()
+        }
+        SwitchRow("Falar as perguntas e a confirmação", null, settings.speak) {
+            settings.speak = it; onChanged()
+        }
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, subtitle: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
+    ListItem(
+        headlineContent = { Text(title) },
+        supportingContent = subtitle?.let { { Text(it) } },
+        trailingContent = { Switch(checked = checked, onCheckedChange = onChange) },
+    )
+}
 
 @Composable
 private fun HistoryRow(item: HistoryItem, onDelete: () -> Unit) {

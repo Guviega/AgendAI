@@ -77,6 +77,7 @@ class VoiceCaptureActivity : ComponentActivity() {
     private var ui by mutableStateOf<UiState>(UiState.Working)
     private var heard by mutableStateOf("")
     private var onSpeech: ((String?) -> Unit)? = null
+    private var speaker: Speaker? = null
 
     private val speechLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
         val text = res.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
@@ -94,6 +95,7 @@ class VoiceCaptureActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         settings = Settings(this)
         repo = CalendarRepository(this)
+        if (settings.speak) speaker = Speaker(this)
         setContent {
             AgendAITheme {
                 CaptureScreen(
@@ -108,6 +110,18 @@ class VoiceCaptureActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             if (repo.hasPermission()) begin() else permissionLauncher.launch(CalendarRepository.PERMISSIONS)
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        heard = ""
+        if (repo.hasPermission()) begin() else permissionLauncher.launch(CalendarRepository.PERMISSIONS)
+    }
+
+    override fun onDestroy() {
+        speaker?.shutdown()
+        super.onDestroy()
     }
 
     private fun begin() {
@@ -143,11 +157,58 @@ class VoiceCaptureActivity : ComponentActivity() {
     private fun handleCommand(text: String) {
         heard = text
         val parsed = EventParser.parse(text, LocalDateTime.now())
+        askMissing(parsed)
+    }
+
+    /**
+     * Pergunta por voz o que faltou na frase, uma pergunta por vez:
+     * 1. "Qual o horário do seu evento?" quando não houve horário (resposta "o dia todo" vira dia inteiro);
+     * 2. "Quanto tempo antes devo te avisar?" quando o lembrete não foi dito e a opção está ligada.
+     * Se o usuário cancelar uma pergunta, usa o padrão (dia inteiro / lembrete padrão).
+     */
+    private fun askMissing(parsed: ParsedCommand, askedTime: Boolean = false, attempts: Int = 0) {
+        if (!askedTime && !parsed.hasTime && settings.askTime) {
+            val question = if (attempts == 0) getString(R.string.ask_time) else getString(R.string.ask_time_retry)
+            ask(question) { answer ->
+                if (answer == null) return@ask askMissing(parsed, askedTime = true)
+                when (val t = EventParser.parseTimeAnswer(answer, LocalDateTime.now())) {
+                    null -> if (attempts < 1) askMissing(parsed, askedTime = false, attempts = attempts + 1)
+                            else askMissing(parsed, askedTime = true)
+                    EventParser.TimeAnswer.AllDay -> askMissing(parsed, askedTime = true)
+                    is EventParser.TimeAnswer.At -> askMissing(
+                        parsed.copy(
+                            time = t.time,
+                            endTime = t.endTime ?: parsed.endTime,
+                            durationMinutes = t.durationMinutes ?: parsed.durationMinutes,
+                            date = parsed.date ?: t.date,
+                        ),
+                        askedTime = true,
+                    )
+                }
+            }
+            return
+        }
+        if (parsed.reminderMinutes == null && settings.askReminder) {
+            ask(getString(R.string.ask_reminder)) { answer ->
+                val minutes = answer?.let { EventParser.parseReminderAnswer(it) }
+                save(parsed.copy(reminderMinutes = minutes ?: settings.defaultReminder))
+            }
+            return
+        }
         save(parsed)
+    }
+
+    /** Fala a pergunta (se a voz estiver ligada) e abre o microfone para a resposta. */
+    private fun ask(question: String, onAnswer: (String?) -> Unit) {
+        ui = UiState.Listening(question)
+        val s = speaker
+        if (s == null) listen(question, onAnswer)
+        else s.say(question) { listen(question, onAnswer) }
     }
 
     internal fun save(parsed: ParsedCommand) {
         ui = UiState.Working
+        // NO_REMINDER (-1) = o usuário disse que não quer aviso.
         val reminder = parsed.reminderMinutes ?: settings.defaultReminder
         val draft = parsed.copy(reminderMinutes = reminder.takeIf { it >= 0 })
             .toEvent(LocalDateTime.now(), settings.defaultDuration)
@@ -173,7 +234,9 @@ class VoiceCaptureActivity : ComponentActivity() {
     }
 
     /** Gancho chamado após salvar (ex.: falar a confirmação). */
-    internal fun onSaved(draft: EventDraft) {}
+    internal fun onSaved(draft: EventDraft) {
+        speaker?.say(EventFormatter.spoken(draft))
+    }
 
     private fun undo(eventId: Long) {
         lifecycleScope.launch {
