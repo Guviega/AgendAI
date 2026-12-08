@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="30" android:translateY="30">
+        <!-- calendário -->
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M4,6h40a2,2 0,0 1,2 2v34a2,2 0,0 1,-2 2H4a2,2 0,0 1,-2 -2V8a2,2 0,0 1,2 -2z"/>
+        <path android:fillColor="#FF0B57D0" android:pathData="M2,8a2,2 0,0 1,2 -2h40a2,2 0,0 1,2 2v6H2z"/>
+        <path android:fillColor="#FF0B57D0" android:pathData="M12,2h4v8h-4zM32,2h4v8h-4z"/>
+        <!-- microfone -->
+        <path android:fillColor="#FF1A73E8"
+            android:pathData="M24,33c2.2,0 4,-1.8 4,-4v-8c0,-2.2 -1.8,-4 -4,-4s-4,1.8 -4,4v8c0,2.2 1.8,4 4,4zM31,29c0,3.9 -3.1,7 -7,7s-7,-3.1 -7,-7h-2c0,4.4 3.3,8 7.5,8.5V40h3v-2.5c4.2,-0.5 7.5,-4.1 7.5,-8.5z"/>
+    </group>
+</vector>
